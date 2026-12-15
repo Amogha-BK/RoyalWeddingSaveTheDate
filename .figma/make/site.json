@@ -1,1 +1,11 @@
-{}
+{
+  "title": "RoyalWedding Save the date",
+  "description": "An interactive royal Indian wedding invitation lets guests open the envelope, scratch to reveal event details, and follow a live countdown to the celebration.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
