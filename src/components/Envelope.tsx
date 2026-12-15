@@ -33,7 +33,7 @@ export default function Envelope({ config, onOpenStart, onOpened }: Props) {
     if (opening) return
     setOpening(true)
     onOpenStart()
-    window.setTimeout(onOpened, 1150)
+    window.setTimeout(onOpened, 1350)
   }
 
   const particles = useMemo(
@@ -57,8 +57,8 @@ export default function Envelope({ config, onOpenStart, onOpened }: Props) {
       onClick={open}
       onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), open())}
       className="paper fixed inset-0 z-40 mx-auto h-[100dvh] w-full max-w-[430px] cursor-pointer select-none overflow-hidden outline-none"
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.4, ease: 'easeOut' }}
+      animate={{ opacity: opening ? 0 : 1 }}
+      transition={{ delay: opening ? 0.55 : 0, duration: 0.75, ease: [0.4, 0, 0.2, 1] }}
     >
       {/* Palace scene peeking through the V-cut */}
       <motion.div

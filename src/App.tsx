@@ -31,6 +31,7 @@ import { useAmbientAudio } from './hooks/useAmbientAudio'
 export default function App() {
   const audio = useAmbientAudio()
   const [opened, setOpened] = useState(false)
+  const [entering, setEntering] = useState(false)
 
   useEffect(() => {
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
@@ -40,11 +41,11 @@ export default function App() {
   return (
     <div className="paper relative mx-auto min-h-screen w-full max-w-[430px] overflow-x-hidden shadow-2xl shadow-[#5a3f10]/25">
       <main aria-hidden={!opened}>
-        <Hero config={CONFIG} revealed={opened} />
+        <Hero config={CONFIG} revealed={entering} />
         <SaveTheDate config={CONFIG} />
       </main>
 
-      <AnimatePresence>{!opened && <Envelope config={CONFIG} onOpenStart={audio.start} onOpened={() => setOpened(true)} />}</AnimatePresence>
+      <AnimatePresence>{!opened && <Envelope config={CONFIG} onOpenStart={() => (audio.start(), setEntering(true))} onOpened={() => setOpened(true)} />}</AnimatePresence>
       {opened && <AudioToggle playing={audio.playing} onToggle={audio.toggle} />}
     </div>
   )

@@ -6,6 +6,7 @@ import Countdown from './Countdown'
 import { launchConfetti } from './confetti'
 import { GoldHeart, HeartDivider } from './Ornaments'
 import { Petals } from './Ambient'
+import Bloom from './Bloom'
 
 const SOFT = [0.22, 1, 0.36, 1] as const
 
@@ -79,11 +80,11 @@ export default function SaveTheDate({ config }: { config: InvitationConfig }) {
 
   return (
     <section className="paper relative min-h-[100svh] overflow-hidden" aria-label="Save the date">
-      {/* Decorative corners */}
-      <img src="/art/floral.webp" alt="" className="pointer-events-none absolute -left-[10%] -top-[3%] w-[54%] max-w-[240px]" draggable={false} />
-      <img src="/art/reflection.webp" alt="" className="pointer-events-none absolute -right-[13%] top-[1%] w-[56%] max-w-[250px] opacity-95" draggable={false} />
-      <img src="/art/chhatri.webp" alt="" className="pointer-events-none absolute -bottom-[1%] -left-[15%] w-[58%] max-w-[260px] opacity-95" draggable={false} />
-      <img src="/art/floral.webp" alt="" className="pointer-events-none absolute -bottom-[3%] -right-[10%] w-[54%] max-w-[240px] -scale-100" draggable={false} />
+      {/* Decorative corners — each painted in with a watercolor bloom */}
+      <Bloom src="/art/floral-warm-tl.webp" origin="0% 0%" duration={2.4} className="absolute -left-[8%] -top-[2%] w-[58%] max-w-[260px]" />
+      <Bloom src="/art/reflection.webp" origin="70% 60%" delay={0.3} duration={2.2} className="absolute -right-[13%] top-[1%] w-[56%] max-w-[250px] opacity-95" />
+      <Bloom src="/art/chhatri.webp" origin="30% 60%" delay={0.1} duration={2.2} className="absolute -bottom-[1%] -left-[15%] w-[58%] max-w-[260px]" />
+      <Bloom src="/art/floral-warm-br.webp" origin="100% 100%" delay={0.25} duration={2.4} className="absolute -bottom-[2%] -right-[8%] w-[58%] max-w-[260px]" />
       <Petals count={8} seed={7} />
 
       <div className="relative z-10 mx-auto flex max-w-[350px] flex-col items-center px-6 pb-[clamp(230px,34svh,290px)] pt-[clamp(210px,30svh,250px)]">

@@ -3,6 +3,7 @@ import { motion, useScroll, useTransform } from 'motion/react'
 import type { InvitationConfig } from '../App'
 import { Birds, GoldDust, Petals } from './Ambient'
 import { HeartDivider } from './Ornaments'
+import Bloom from './Bloom'
 
 const SOFT = [0.22, 1, 0.36, 1] as const
 
@@ -39,13 +40,13 @@ export default function Hero({ config, revealed }: { config: InvitationConfig; r
       </motion.div>
 
       {/* Couple names */}
-      <motion.div className="absolute inset-x-0 top-[17%] z-20 flex flex-col items-center px-[15%] text-center" style={{ y: titleY }}>
-        <motion.h1 {...show(0.25)} className="whitespace-nowrap font-serif text-[clamp(32px,10vw,44px)] font-medium italic leading-none tracking-[0.01em] text-navy drop-shadow-[0_1px_8px_rgba(255,250,240,0.9)]">
+      <motion.div className="absolute inset-x-0 top-[22%] z-20 flex flex-col items-center px-[17%] text-center" style={{ y: titleY }}>
+        <motion.h1 {...show(0.9)} className="whitespace-nowrap font-serif text-[clamp(28px,8.6vw,38px)] font-medium italic leading-none tracking-[0.01em] text-navy drop-shadow-[0_1px_8px_rgba(255,250,240,0.9)]">
           {config.coupleNames.first}
           <span className="gold-text mx-[0.28em] font-semibold">&amp;</span>
           {config.coupleNames.second}
         </motion.h1>
-        <motion.div {...show(0.5)} className="mt-4 flex flex-col items-center gap-2">
+        <motion.div {...show(1.2)} className="mt-4 flex flex-col items-center gap-2">
           <HeartDivider width="w-16" />
           <p className="font-display text-[11px] font-medium tracked text-navy/80">{config.subtitle}</p>
           <HeartDivider width="w-16" />
@@ -54,19 +55,22 @@ export default function Hero({ config, revealed }: { config: InvitationConfig; r
 
       <Petals count={9} seed={2} className="z-20" />
 
-      {/* Arch (foreground) */}
-      <motion.img
-        src="/art/arch.webp"
-        alt=""
-        className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[104%] w-full object-fill"
-        style={{ y: archY }}
-        draggable={false}
-      />
+      {/* Rose-draped arch (foreground) — blooms down from the crown */}
+      <motion.div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[104%]" style={{ y: archY }}>
+        <Bloom src="/art/arch-roses.webp" origin="50% 0%" play={revealed} delay={0.35} duration={2.2} className="h-full w-full object-fill" />
+      </motion.div>
 
       {/* Balcony + floor (closest layer) */}
       <motion.div className="pointer-events-none absolute inset-x-0 bottom-[44px] z-20" style={{ y: balconyY }}>
         <div className="absolute inset-x-0 top-[76%] h-[420px] bg-[linear-gradient(180deg,#EADBC2_0%,#F3E7D3_30%,#FAF4EA_100%)]" />
         <img src="/art/balcony.webp" alt="Carved balcony with a monkey holding a pink parasol" className="relative w-full" draggable={false} />
+        {/* Rose bushes growing up beside the balustrade */}
+        <div className="absolute -bottom-[26px] -left-[7%] z-10 w-[36%] origin-bottom" style={{ animation: 'sway 7s ease-in-out infinite' }}>
+          <Bloom src="/art/rose-bush.webp" origin="30% 100%" play={revealed} delay={0.6} duration={2.4} className="w-full" />
+        </div>
+        <div className="absolute -bottom-[26px] -right-[8%] z-10 w-[30%] origin-bottom" style={{ animation: 'sway 8s ease-in-out -2s infinite' }}>
+          <Bloom src="/art/rose-bush.webp" origin="30% 100%" play={revealed} delay={0.8} duration={2.4} className="w-full -scale-x-100" />
+        </div>
       </motion.div>
 
       {/* Scroll cue */}
