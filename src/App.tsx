@@ -45,7 +45,7 @@ export default function App() {
         <SaveTheDate config={CONFIG} />
       </main>
 
-      <AnimatePresence>{!opened && <Envelope config={CONFIG} onOpenStart={() => (audio.start(), setEntering(true))} onOpened={() => setOpened(true)} />}</AnimatePresence>
+      <AnimatePresence>{!opened && <Envelope config={CONFIG} onOpenStart={audio.start} onRevealStart={() => setEntering(true)} onOpened={() => setOpened(true)} />}</AnimatePresence>
       {opened && <AudioToggle playing={audio.playing} onToggle={audio.toggle} />}
     </div>
   )

@@ -10,10 +10,12 @@ const SOFT = [0.22, 1, 0.36, 1] as const
 type Props = {
   config: InvitationConfig
   onOpenStart: () => void
+  /** Fired as the card leaves the envelope, so the scene behind can start revealing. */
+  onRevealStart: () => void
   onOpened: () => void
 }
 
-export default function Envelope({ config, onOpenStart, onOpened }: Props) {
+export default function Envelope({ config, onOpenStart, onRevealStart, onOpened }: Props) {
   const [opening, setOpening] = useState(false)
 
   // Lock page scroll while the cover is mounted
@@ -33,7 +35,8 @@ export default function Envelope({ config, onOpenStart, onOpened }: Props) {
     if (opening) return
     setOpening(true)
     onOpenStart()
-    window.setTimeout(onOpened, 1350)
+    window.setTimeout(onRevealStart, 1550)
+    window.setTimeout(onOpened, 2300)
   }
 
   const particles = useMemo(
@@ -47,7 +50,6 @@ export default function Envelope({ config, onOpenStart, onOpened }: Props) {
   )
 
   const tagParts = config.envelopeTagline.split(/,\s*/)
-  const flapT = { duration: 0.85, delay: 0.22, ease: EASE }
 
   return (
     <motion.div
@@ -58,14 +60,22 @@ export default function Envelope({ config, onOpenStart, onOpened }: Props) {
       onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), open())}
       className="paper fixed inset-0 z-40 mx-auto h-[100dvh] w-full max-w-[430px] cursor-pointer select-none overflow-hidden outline-none"
       animate={{ opacity: opening ? 0 : 1 }}
-      transition={{ delay: opening ? 0.55 : 0, duration: 0.75, ease: [0.4, 0, 0.2, 1] }}
+      transition={{ delay: opening ? 1.65 : 0, duration: 0.6, ease: [0.4, 0, 0.2, 1] }}
     >
-      {/* Palace scene peeking through the V-cut */}
+      {/* Envelope back + liner (behind the card) */}
       <motion.div
-        className="absolute inset-x-0 top-[5%] bottom-[24%] origin-[50%_62%]"
+        className="env-liner pointer-events-none absolute inset-x-0 bottom-0 top-[47%]"
+        animate={opening ? { y: '105%' } : { y: 0 }}
+        transition={{ delay: 1.25, duration: 0.8, ease: [0.55, 0, 0.75, 0.2] }}
+        aria-hidden
+      />
+
+      {/* The card: palace scene inside the envelope, lifts out on open */}
+      <motion.div
+        className="absolute inset-x-0 top-[5%] bottom-[24%] origin-[50%_70%] drop-shadow-[0_14px_18px_rgba(21,42,71,0.28)]"
         initial={{ opacity: 0, scale: 1.04 }}
-        animate={opening ? { opacity: 1, scale: 1.22, y: '3%' } : { opacity: 1, scale: 1 }}
-        transition={opening ? { duration: 1.2, ease: SOFT } : { duration: 1.4, ease: SOFT }}
+        animate={opening ? { opacity: 1, scale: [1, 1, 1.14], y: ['0%', '0%', '-6%'] } : { opacity: 1, scale: 1 }}
+        transition={opening ? { duration: 2, times: [0, 0.6, 1], ease: SOFT } : { duration: 1.4, ease: SOFT }}
       >
         <img
           src="/art/palace.webp"
@@ -100,13 +110,17 @@ export default function Envelope({ config, onOpenStart, onOpened }: Props) {
         <p className="mt-2.5 font-deva text-[15px] font-medium tracking-wide text-gold-dark">{config.blessingText}</p>
       </motion.div>
 
-      {/* Envelope body */}
-      <motion.div className="pointer-events-none absolute inset-0" animate={opening ? { y: '40%', opacity: 0 } : {}} transition={flapT}>
-        <div className="absolute inset-0 drop-shadow-[0_-8px_16px_rgba(90,62,24,0.28)]">
-          <div className="env-paper absolute inset-0" style={{ clipPath: 'polygon(0 47%, 50% 71%, 100% 47%, 100% 100%, 0 100%)', '--shade': 'linear-gradient(180deg,rgba(214,190,150,0.35) 0%,rgba(255,255,255,0) 40%)' } as CSSProperties} />
-        </div>
-        {/* gold foil lining along the V opening */}
-        <svg className="absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+      {/* Front of the envelope: the flaps fold open on their creases */}
+      <div className="pointer-events-none absolute inset-0" style={{ perspective: '1100px', perspectiveOrigin: '50% 72%' }}>
+        {/* gold foil lining along the V opening (pocket edge) */}
+        <motion.svg
+          className="absolute inset-0 h-full w-full"
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          animate={opening ? { opacity: 0 } : { opacity: 1 }}
+          transition={{ delay: 0.5, duration: 0.3 }}
+          aria-hidden
+        >
           <defs>
             <linearGradient id="foil" x1="0" y1="0" x2="1" y2="0">
               <stop offset="0" stopColor="#8E6B23" />
@@ -118,32 +132,45 @@ export default function Envelope({ config, onOpenStart, onOpened }: Props) {
           </defs>
           <polyline points="0,47.6 50,71.6 100,47.6" fill="none" stroke="#C59B43" strokeOpacity="0.18" strokeWidth="7" vectorEffect="non-scaling-stroke" />
           <polyline points="0,47 50,71 100,47" fill="none" stroke="url(#foil)" strokeWidth="1.6" vectorEffect="non-scaling-stroke" />
-        </svg>
-      </motion.div>
-      <motion.div className="pointer-events-none absolute inset-0" animate={opening ? { x: '-105%', rotate: -3 } : {}} transition={flapT}>
-        <div className="absolute inset-0 drop-shadow-[3px_6px_10px_rgba(90,62,24,0.22)]">
-          <div className="env-paper absolute inset-0" style={{ clipPath: 'polygon(0 47%, 51% 71.5%, 0 97%)', '--shade': 'linear-gradient(100deg,rgba(214,190,150,0.32) 0%,rgba(255,255,255,0.25) 70%,rgba(255,255,255,0.45) 100%)' } as CSSProperties} />
-        </div>
-        <svg className="absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-          <polyline points="0,47.4 51,71.6 0,96.6" fill="none" stroke="#fff" strokeOpacity="0.85" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-        </svg>
-      </motion.div>
-      <motion.div className="pointer-events-none absolute inset-0" animate={opening ? { x: '105%', rotate: 3 } : {}} transition={flapT}>
-        <div className="absolute inset-0 drop-shadow-[-3px_6px_10px_rgba(90,62,24,0.22)]">
-          <div className="env-paper absolute inset-0" style={{ clipPath: 'polygon(100% 47%, 49% 71.5%, 100% 97%)', '--shade': 'linear-gradient(260deg,rgba(214,190,150,0.32) 0%,rgba(255,255,255,0.25) 70%,rgba(255,255,255,0.45) 100%)' } as CSSProperties} />
-        </div>
-        <svg className="absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-          <polyline points="100,47.4 49,71.6 100,96.6" fill="none" stroke="#fff" strokeOpacity="0.85" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-        </svg>
-      </motion.div>
-      <motion.div className="pointer-events-none absolute inset-0" animate={opening ? { y: '60%', opacity: 0 } : {}} transition={flapT}>
-        <div className="absolute inset-0 drop-shadow-[0_-6px_14px_rgba(90,62,24,0.24)]">
-          <div className="env-paper absolute inset-0" style={{ clipPath: 'polygon(0 100%, 0 93%, 50% 70%, 100% 93%, 100% 100%)', '--shade': 'linear-gradient(180deg,rgba(255,255,255,0.55) 0%,rgba(255,255,255,0) 35%,rgba(214,190,150,0.25) 100%)' } as CSSProperties} />
-        </div>
-        <svg className="absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-          <polyline points="0,93.3 50,70.3 100,93.3" fill="none" stroke="#fff" strokeOpacity="0.9" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-        </svg>
-      </motion.div>
+        </motion.svg>
+
+        <Flap
+          front="polygon(0 47%, 51% 71.5%, 0 97%)"
+          back="polygon(100% 47%, 49% 71.5%, 100% 97%)"
+          edge="0,47.4 51,71.6 0,96.6"
+          shade="linear-gradient(100deg,rgba(214,190,150,0.32) 0%,rgba(255,255,255,0.25) 70%,rgba(255,255,255,0.45) 100%)"
+          shadow="drop-shadow-[3px_6px_10px_rgba(90,62,24,0.22)]"
+          origin="0% 72%"
+          axis="Y"
+          to={-180}
+          delay={0.62}
+          opening={opening}
+        />
+        <Flap
+          front="polygon(100% 47%, 49% 71.5%, 100% 97%)"
+          back="polygon(0 47%, 51% 71.5%, 0 97%)"
+          edge="100,47.4 49,71.6 100,96.6"
+          shade="linear-gradient(260deg,rgba(214,190,150,0.32) 0%,rgba(255,255,255,0.25) 70%,rgba(255,255,255,0.45) 100%)"
+          shadow="drop-shadow-[-3px_6px_10px_rgba(90,62,24,0.22)]"
+          origin="100% 72%"
+          axis="Y"
+          to={180}
+          delay={0.72}
+          opening={opening}
+        />
+        <Flap
+          front="polygon(0 100%, 0 93%, 50% 70%, 100% 93%, 100% 100%)"
+          back="polygon(0 0, 0 7%, 50% 30%, 100% 7%, 100% 0)"
+          edge="0,93.3 50,70.3 100,93.3"
+          shade="linear-gradient(180deg,rgba(255,255,255,0.55) 0%,rgba(255,255,255,0) 35%,rgba(214,190,150,0.25) 100%)"
+          shadow="drop-shadow-[0_-6px_14px_rgba(90,62,24,0.24)]"
+          origin="50% 100%"
+          axis="X"
+          to={-180}
+          delay={0.38}
+          opening={opening}
+        />
+      </div>
 
       {/* Bottom florals */}
       <motion.img
@@ -151,7 +178,7 @@ export default function Envelope({ config, onOpenStart, onOpened }: Props) {
         alt=""
         className="pointer-events-none absolute -bottom-[5%] -left-[14%] w-[60%] max-w-[280px] -scale-y-100"
         animate={opening ? { opacity: 0, x: -50 } : { opacity: 1, x: 0 }}
-        transition={{ duration: 0.8, ease: SOFT }}
+        transition={{ duration: 0.5, ease: SOFT }}
         draggable={false}
       />
       <motion.img
@@ -159,7 +186,7 @@ export default function Envelope({ config, onOpenStart, onOpened }: Props) {
         alt=""
         className="pointer-events-none absolute -bottom-[5%] -right-[14%] w-[60%] max-w-[280px] -scale-100"
         animate={opening ? { opacity: 0, x: 50 } : { opacity: 1, x: 0 }}
-        transition={{ duration: 0.8, ease: SOFT }}
+        transition={{ duration: 0.5, ease: SOFT }}
         draggable={false}
       />
 
@@ -173,10 +200,10 @@ export default function Envelope({ config, onOpenStart, onOpened }: Props) {
         <motion.div
           className="relative"
           initial={{ opacity: 0, scale: 0.85 }}
-          animate={opening ? { opacity: 0, scale: 1.18, y: -34 } : { opacity: 1, scale: [1, 1.035, 1] }}
+          animate={opening ? { opacity: [1, 1, 0], scale: [1, 0.93, 1.2], y: [0, 2, -70], rotate: [0, 0, -10] } : { opacity: 1, scale: [1, 1.035, 1] }}
           transition={
             opening
-              ? { duration: 0.55, ease: SOFT }
+              ? { duration: 0.7, times: [0, 0.25, 1], ease: 'easeOut' }
               : { opacity: { duration: 0.8, delay: 0.4 }, scale: { duration: 3.2, repeat: Infinity, ease: 'easeInOut', delay: 1.2 } }
           }
           whileHover={opening ? undefined : { scale: 1.07 }}
@@ -191,7 +218,7 @@ export default function Envelope({ config, onOpenStart, onOpened }: Props) {
               style={{ width: p.s, height: p.s, background: 'radial-gradient(circle,#FFF6D6,#E6C875 50%,rgba(197,155,67,0) 75%)', boxShadow: '0 0 8px rgba(230,200,117,0.9)' }}
               initial={{ x: 0, y: 0, opacity: 1, scale: 1 }}
               animate={{ x: p.x, y: p.y, opacity: 0, scale: 0.3 }}
-              transition={{ duration: 0.9, delay: p.delay, ease: SOFT }}
+              transition={{ duration: 0.9, delay: 0.18 + p.delay, ease: SOFT }}
             />
           ))}
       </div>
@@ -220,6 +247,46 @@ export default function Envelope({ config, onOpenStart, onOpened }: Props) {
         </p>
         <HeartArrows />
       </motion.div>
+    </motion.div>
+  )
+}
+
+type FlapProps = {
+  front: string
+  back: string
+  edge: string
+  shade: string
+  shadow: string
+  origin: string
+  axis: 'X' | 'Y'
+  to: number
+  delay: number
+  opening: boolean
+}
+
+/** A two-sided paper flap hinged on its crease: cotton stock outside, navy liner inside. */
+function Flap({ front, back, edge, shade, shadow, origin, axis, to, delay, opening }: FlapProps) {
+  const rot = axis === 'Y' ? 'rotateY' : 'rotateX'
+  const face: CSSProperties = { backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }
+  return (
+    <motion.div
+      className="absolute inset-0"
+      style={{ transformOrigin: origin, transformStyle: 'preserve-3d' }}
+      initial={false}
+      animate={opening ? { [rot]: to, opacity: [1, 1, 0] } : { [rot]: 0, opacity: 1 }}
+      transition={{ [rot]: { delay, duration: 0.85, ease: EASE }, opacity: { delay, duration: 0.85, times: [0, 0.7, 1] } }}
+    >
+      <div className="absolute inset-0" style={face}>
+        <div className={`absolute inset-0 ${shadow}`}>
+          <div className="env-paper absolute inset-0" style={{ clipPath: front, '--shade': shade } as CSSProperties} />
+        </div>
+        <svg className="absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+          <polyline points={edge} fill="none" stroke="#fff" strokeOpacity="0.85" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+        </svg>
+      </div>
+      <div className="absolute inset-0" style={{ ...face, transform: `${rot}(180deg)` }}>
+        <div className="env-liner absolute inset-0" style={{ clipPath: back }} />
+      </div>
     </motion.div>
   )
 }
